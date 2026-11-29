@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>認識和弦</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E8EEF2;--surface:#F6F9FB;--ink:#14213D;--muted:#51607A;--accent:#F2A541;--accent-ink:#14213D;--teal:#1F8A7D;--line:#C5D0DB;--black-key:#14213D;--white-key:#FFFFFF;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1626;--surface:#18223A;--ink:#E8EEF6;--muted:#9AA9C2;--line:#2C3956;--teal:#4FC3B4;--white-key:#E9EEF5;--black-key:#050810}}
+:root[data-theme="dark"]{--bg:#0F1626;--surface:#18223A;--ink:#E8EEF6;--muted:#9AA9C2;--line:#2C3956;--teal:#4FC3B4;--white-key:#E9EEF5;--black-key:#050810}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.75}
+main{max-width:760px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:clamp(2.4rem,9vw,3.6rem);font-weight:900;margin:8px 0 6px;letter-spacing:.04em;line-height:1.15}
+.lead{color:var(--muted);margin:0 0 26px;max-width:36em}
+h2{font-size:1.15rem;margin:34px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.kb{position:relative;display:flex;height:170px;margin:18px 0 6px;user-select:none;touch-action:manipulation}
+.w{flex:1;background:var(--white-key);border:1px solid #8a97ab;border-top:0;border-radius:0 0 6px 6px;position:relative;cursor:pointer;transition:background .15s}
+.b{position:absolute;top:0;width:5.2%;height:60%;background:var(--black-key);border-radius:0 0 4px 4px;z-index:2;cursor:pointer;transition:background .15s}
+.w.on,.b.on{background:var(--accent)}
+.w .lab{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:.72rem;font-weight:700;color:var(--accent-ink);opacity:0}
+.w.on .lab{opacity:1}
+.b .lab{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:.62rem;font-weight:700;color:var(--accent-ink);opacity:0}
+.b.on .lab{opacity:1}
+.hint{color:var(--muted);font-size:.85rem;margin:0}
+.name{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 4px}
+.sym{font-size:2.4rem;font-weight:900;line-height:1.2}
+.zh{font-size:1.15rem;font-weight:700;color:var(--teal)}
+.notes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.note{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:6px 12px;font-weight:700;text-align:center;min-width:76px}
+.note small{display:block;font-weight:500;font-size:.72rem}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 18px;font-weight:700;min-height:44px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.feel{margin:8px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.opt{border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:12px;font-weight:700;min-height:48px}
+.opt.ok{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt.no{border-color:#C0392B;color:#C0392B}
+#fb{min-height:1.8em;margin:12px 0 0;font-weight:700}
+.tips li{margin:6px 0}
+#pchords .note{opacity:.55;min-width:84px}#pchords .note.cur{opacity:1;outline:3px solid var(--ink)}
+button.note{border:0;font:inherit;cursor:pointer;color:var(--accent-ink)}button.note:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#mine .note{min-width:84px}#mine .note.cur{outline:3px solid var(--ink)}
+.smoothbtn[aria-pressed="true"]{background:var(--teal);color:var(--bg);border-color:var(--teal)}
+.lab i{display:block;font-style:normal;font-weight:500;font-size:.95em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>認識和弦</h1>
+<p class="lead">和弦就是同時響起的幾個音。選一個根音和一種和弦，看琴鍵、聽聲音，再用下方的小測驗練耳朵。</p>
+
+<h2>1. 選根音</h2>
+<div class="chips" id="roots" role="group" aria-label="根音"></div>
+<h2>2. 選和弦種類</h2>
+<div class="chips" id="types" role="group" aria-label="和弦種類"></div>
+
+<div class="kb" id="kb" aria-label="鋼琴鍵盤"></div>
+<p class="hint">點琴鍵可以單獨聽每個音。亮起的琴鍵下方有音名和簡譜（1＝C，數字上方有點代表高八度，♿表示升半音）。</p>
+<div class="card" style="margin-top:14px;padding:10px 14px"><div id="staff" style="color:var(--ink)"></div><p class="hint" style="margin-top:4px">高音譜表。琴鍵亮起時，樂譜會同步顯示（最低的音是中央 C）。播放進行時會顯示整段，目前的和弦會被標出。</p></div>
+
+<div class="card" style="margin-top:18px">
+  <div class="name"><span class="sym" id="sym"></span><span class="zh" id="zh"></span></div>
+  <div class="notes" id="notes"></div>
+  <p class="feel" id="feel"></p>
+  <p class="hint" id="formula"></p>
+  <div class="chips" id="invs" role="group" aria-label="轉位" style="margin-top:10px"></div>
+  <p class="hint" id="invdesc" style="margin-top:6px"></p>
+  <div class="btns">
+    <button class="btn" id="block">同時彈（和弦）</button>
+    <button class="btn alt" id="arp">一個一個彈（分解）</button>
+  </div>
+</div>
+
+<h2>怎麼記？</h2>
+<ul class="tips">
+  <li>音與音的距離用「半音」計算，鋼琴上相鄰的兩個鍵（含黑鍵）相差 1 個半音。</li>
+  <li>三和弦＝根音＋三度音＋五度音。三度是 4 個半音就是「大」，3 個半音就是「小」。</li>
+  <li>大三和弦 4＋3、小三和弦 3＋4、減三和弦 3＋3、增三和弦 4＋4。</li>
+  <li>七和弦是在三和弦上再疊一個七度音，讓聲音更豐富。</li>
+</ul>
+
+<h2>3. 和弦進行</h2>
+<div class="card">
+  <p style="margin:0">和弦一個接一個，就成了一首歌的骨架。進行會依上方選的根音當作「調」來彈。</p>
+  <div class="chips" id="progs" role="group" aria-label="和弦進行" style="margin-top:12px"></div>
+  <div class="notes" id="pchords"></div>
+  <p class="hint" id="pdesc"></p>
+  <div class="btns"><button class="btn" id="pplay">播放進行</button><button class="btn alt smoothbtn" aria-pressed="true">自動轉位：開</button></div>
+  <p class="hint">開啟自動轉位時，每個和弦會挑選最接近上一個和弦的轉位，聲音就能平順連接。例如 V7 的 F 會下行解決到 I 的 E，B 則上行解決到 C。關閉時每個和弦都用原位，可以聽聽差別。</p>
+</div>
+
+<h2>4. 順階和弦與自己組進行</h2>
+<div class="card">
+  <p style="margin:0">把上方選的根音當作大調的主音，這個調裡自然會有七個和弦。點一下就能聽，同時加入下方「我的進行」。</p>
+  <div class="notes" id="dia"></div>
+  <p style="margin:14px 0 0;font-weight:700">我的進行</p>
+  <div class="notes" id="mine"></div>
+  <p class="hint" id="mhint">最多加入 8 個和弦。換根音時，進行會跟著移調。</p>
+  <div class="btns">
+    <button class="btn" id="mplay">播放我的進行</button>
+    <button class="btn alt" id="mundo">退一個</button>
+    <button class="btn alt" id="mclear">清空</button>
+    <button class="btn alt smoothbtn" aria-pressed="true">自動轉位：開</button>
+  </div>
+</div>
+
+<h2>5. 聽音辨和弦</h2>
+<div class="card">
+  <p style="margin:0">按「播放」聽一個三和弦，猜它是哪一種。</p>
+  <div class="btns">
+    <button class="btn" id="qplay">播放</button>
+    <button class="btn alt" id="qnext">下一題</button>
+  </div>
+  <div class="opts" id="opts"></div>
+  <p id="fb" aria-live="polite"></p>
+  <p class="hint" id="score">答對 0／0</p>
+</div>
+<p class="hint" style="margin-top:28px">為了簡化，黑鍵音名一律用升記號（如 C#）。</p>
+</main>
+<script>
+var NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+var IV={0:"根音",2:"大二度",3:"小三度",4:"大三度",5:"完全四度",6:"減五度",7:"完全五度",8:"增五度",10:"小七度",11:"大七度"};
+var TYPES=[
+{id:"maj",zh:"大三和弦",sfx:"",iv:[0,4,7],feel:"明亮、穩定、開朗。"},
+{id:"min",zh:"小三和弦",sfx:"m",iv:[0,3,7],feel:"柔和、帶點憂鬱。"},
+{id:"dim",zh:"減三和弦",sfx:"dim",iv:[0,3,6],feel:"緊張、不穩，像是想往下一個和弦走。"},
+{id:"aug",zh:"增三和弦",sfx:"aug",iv:[0,4,8],feel:"懸浮、不安，有種夢幻感。"},
+{id:"sus2",zh:"掛二和弦",sfx:"sus2",iv:[0,2,7],feel:"開闊、中性，沒有大小調的色彩。"},
+{id:"sus4",zh:"掛四和弦",sfx:"sus4",iv:[0,5,7],feel:"懸而未決，常接回大三和弦。"},
+{id:"maj7",zh:"大七和弦",sfx:"maj7",iv:[0,4,7,11],feel:"溫暖、優雅，常在爵士和流行歌出現。"},
+{id:"dom7",zh:"屬七和弦",sfx:"7",iv:[0,4,7,10],feel:"有張力，想解決到下一個和弦，藍調的基礎。"},
+{id:"min7",zh:"小七和弦",sfx:"m7",iv:[0,3,7,10],feel:"柔軟、放鬆，帶點都會感。"}
+];
+var root=0,type=TYPES[0],ctx=null,inv=0,smooth=true;
+function $(i){return document.getElementById(i)}
+function tone(semi,start,dur){
+  try{
+    if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+start;
+    o.type="triangle";o.frequency.value=261.63*Math.pow(2,semi/12);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.02);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+.05);
+  }catch(e){}
+}
+function play(semis,arp){semis.forEach(function(s,i){tone(s,arp?i*.35:0,arp?1.2:1.6)})}
+function chordSemis(r,t,k){
+  var s=t.iv.map(function(x){return r+x});
+  for(var i=0;i<(k||0);i++)s.push(s.shift()+12);
+  while(s[s.length-1]>23)s=s.map(function(x){return x-12});
+  return s;
+}
+
+/* keyboard */
+var kb=$("kb"),keys=[],WHITE=[0,2,4,5,7,9,11];
+var wi=0;
+for(var i=0;i<24;i++){
+  var n=i%12,el=document.createElement("div"),isW=WHITE.indexOf(n)>-1;
+  el.className=isW?"w":"b";
+  el.innerHTML='<span class="lab"></span>';
+  if(isW){wi++;}else{el.style.left=(wi*100/14-2.6)+"%"}
+  (function(idx){el.addEventListener("click",function(){
+    tone(idx,0,1.2);
+    if(!pbusy){renderKeys([idx]);setTimeout(function(){if(!pbusy)renderKeys()},700)}
+  })})(i);
+  kb.appendChild(el);keys.push(el);
+}
+var JD=[1,1,2,2,3,4,4,5,5,6,6,7],JS=[0,1,0,1,0,0,1,0,1,0,1,0];
+function JP(i){var n=i%12;return (JS[n]?"♯":"")+JD[n]+(i>=12?"\u0307":"")}
+function renderKeys(sel,list,cur){
+  sel=sel||chordSemis(root,type,inv);drawStaff(list||[sel],cur||0);
+  keys.forEach(function(k,i){
+    var on=sel.indexOf(i)>-1;
+    k.classList.toggle("on",on);
+    k.firstChild.innerHTML=on?NAMES[i%12]+"<i>"+JP(i)+"</i>":"";
+  });
+}
+function render(){
+  if(inv>=type.iv.length)inv=0;
+  var sel=chordSemis(root,type,inv);
+  $("sym").textContent=NAMES[root]+type.sfx+(inv?"/"+NAMES[sel[0]%12]:"");
+  $("zh").textContent=NAMES[root]+" "+type.zh;
+  $("feel").textContent=type.feel;
+  $("notes").innerHTML=sel.map(function(s){
+    var d=((s-root)%12+12)%12;
+    return '<div class="note">'+NAMES[s%12]+'<small>'+IV[d]+'</small></div>';
+  }).join("");
+  $("formula").textContent="距離根音的半音數："+type.iv.join("、");
+  showInv();renderKeys();showProg();showDia();showMine();
+}
+/* controls */
+function chips(host,list,label,get,set){
+  list.forEach(function(item,i){
+    var b=document.createElement("button");b.className="chip";b.textContent=label(item,i);
+    b.addEventListener("click",function(){set(item,i);
+      Array.prototype.forEach.call(host.children,function(c){c.setAttribute("aria-pressed",c===b)});
+      render();play(chordSemis(root,type,inv),false)});
+    b.setAttribute("aria-pressed",get(item,i));host.appendChild(b);
+  });
+}
+chips($("roots"),NAMES,function(n){return n},function(n,i){return i===0},function(n,i){root=i});
+chips($("types"),TYPES,function(t){return t.zh},function(t,i){return i===0},function(t){type=t});
+$("block").addEventListener("click",function(){play(chordSemis(root,type,inv),false)});
+$("arp").addEventListener("click",function(){play(chordSemis(root,type,inv),true)});
+
+/* inversion + voice leading */
+var INVN=["原位","第一轉位","第二轉位","第三轉位"];
+var INVD=["最低的音是根音，聲音最穩。","最低的音換成三度音，聲音比較輕盈。","最低的音換成五度音，聽起來比較懸浮。","最低的音換成七度音，有往下解決的傾向。"];
+function showInv(){
+  var h=$("invs");h.innerHTML="";
+  type.iv.forEach(function(x,i){
+    var b=document.createElement("button");b.className="chip";b.textContent=INVN[i];
+    b.setAttribute("aria-pressed",i===inv);
+    b.addEventListener("click",function(){inv=i;render();play(chordSemis(root,type,inv),false)});
+    h.appendChild(b);
+  });
+  $("invdesc").textContent=INVD[inv];
+}
+function mean(v){var s=0;v.forEach(function(x){s+=x});return s/v.length}
+function voicings(r,t,only0){
+  var out=[];
+  for(var k=0;k<(only0?1:t.iv.length);k++){
+    var b=chordSemis(r,t,k);
+    [-12,0,12].forEach(function(o){var v=b.map(function(x){return x+o});if(v[0]>=0&&v[v.length-1]<=23)out.push(v)});
+  }
+  return out;
+}
+function vcost(a,b){
+  var c=0;
+  b.forEach(function(x){c+=Math.min.apply(null,a.map(function(y){return Math.abs(x-y)}))});
+  a.forEach(function(y){c+=Math.min.apply(null,b.map(function(x){return Math.abs(x-y)}))});
+  return c;
+}
+function voiceList(cs){
+  var res=[];
+  cs.forEach(function(c,i){
+    if(!smooth){res.push(chordSemis(c.r,c.t,0));return}
+    var best=null,bc=1e9;
+    voicings(c.r,c.t,i===0).forEach(function(v){
+      var k=i===0?Math.abs(mean(v)-14):vcost(res[i-1],v)+Math.abs(mean(v)-14)*.05;
+      if(k<bc){bc=k;best=v}
+    });
+    res.push(best);
+  });
+  return res;
+}
+function showSmooth(){
+  Array.prototype.forEach.call(document.querySelectorAll(".smoothbtn"),function(b){
+    b.textContent="自動轉位："+(smooth?"開":"關");b.setAttribute("aria-pressed",smooth);
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll(".smoothbtn"),function(b){
+  b.addEventListener("click",function(){if(pbusy)return;smooth=!smooth;showSmooth()});
+});
+/* staff */
+function drawStaff(list,cur){
+  var G=12,L=70,C=list.length>1?62:130,W=L+list.length*C+8,H=116,s="";
+  var MAP=[0,0,1,1,2,3,3,4,4,5,5,6];
+  function Y(st){return 82-(st-2)*G/2}
+  function ln(x1,x2,y,w){return '<line x1="'+x1+'" x2="'+x2+'" y1="'+y+'" y2="'+y+'" stroke="currentColor" stroke-width="'+w+'"/>'}
+  s+='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="樂譜" style="display:block;max-width:'+Math.min(W*2,760)+'px">';
+  for(var i=0;i<5;i++)s+=ln(6,W-6,34+i*G,1.2);
+  s+='<path d="M24 96C24 103 33 104 34 96L34 28C34 14 46 18 44 28C42 40 20 50 20 64C20 78 42 80 42 68C42 58 28 58 28 68C28 73 35 73 36 69" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  list.forEach(function(sel,k){
+    var cx=L+k*C+C/2;
+    if(list.length>1&&k===cur)s+='<rect x="'+(cx-C/2+3)+'" y="6" width="'+(C-6)+'" height="104" rx="8" fill="var(--accent)" opacity=".35"/>';
+    var prev=-9,prevSh=false;
+    sel.slice().sort(function(a,b){return a-b}).forEach(function(sm){
+      var n=sm%12,st=Math.floor(sm/12)*7+MAP[n],sh=(st-1===prev&&!prevSh);
+      prev=st;prevSh=sh;
+      var x=cx+(sh?13:0),y=Y(st),q;
+      if(st<=0)for(q=0;q>=st;q-=2)s+=ln(x-13,x+13,Y(q),1.2);
+      if(st>=12)for(q=12;q<=st;q+=2)s+=ln(x-13,x+13,Y(q),1.2);
+      if([1,3,6,8,10].indexOf(n)>-1)s+='<text x="'+(cx-24)+'" y="'+(y+6)+'" font-size="18" fill="currentColor" text-anchor="middle">♯</text>';
+      s+='<ellipse cx="'+x+'" cy="'+y+'" rx="7.5" ry="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/>';
+    });
+  });
+  $("staff").innerHTML=s+'</svg>';
+}
+/* progressions: [與調的半音距離, TYPES 索引] */
+var PROGS=[
+{n:"I–V–vi–IV",d:"流行歌最常見的進行。",c:[[0,0],[7,0],[9,1],[5,0]]},
+{n:"I–vi–IV–V",d:"經典的 50 年代進行，溫暖又懷舊。",c:[[0,0],[9,1],[5,0],[7,0]]},
+{n:"I–IV–V–I",d:"最基本的進行，從主和弦出發再回到主和弦。",c:[[0,0],[5,0],[7,0],[0,0]]},
+{n:"ii7–V7–Imaj7",d:"爵士樂的招牌進行。",c:[[2,8],[7,7],[0,6]]},
+{n:"卡農進行",d:"I–V–vi–iii–IV–I–IV–V，帕海貝爾〈卡農〉的和弦，八個一圈，許多流行歌都用過。",c:[[0,0],[7,0],[9,1],[4,1],[5,0],[0,0],[5,0],[7,0]]},
+{n:"正格終止 V7–I",d:"最有結束感的終止式，像句子結尾的句點。",c:[[7,7],[0,0]]},
+{n:"變格終止 IV–I",d:"又叫阿門終止，柔和地收尾，常見於詩歌。",c:[[5,0],[0,0]]},
+{n:"半終止 I–V",d:"停在 V 上，像逗號，感覺話還沒說完。",c:[[0,0],[7,0]]},
+{n:"假終止 V7–vi",d:"本來期待回到 I，卻去了 vi，帶來意料之外的轉折。",c:[[7,7],[9,1]]}
+];
+var pg=PROGS[0],ptimers=[],pbusy=false;
+function pinfo(o){var r=(root+o[0])%12,t=TYPES[o[1]];return {r:r,t:t,name:NAMES[r]+t.sfx}}
+function showProg(){
+  $("pchords").innerHTML=pg.c.map(function(o,i){var p=pinfo(o);return '<div class="note" id="pc'+i+'">'+p.name+'<small>'+p.t.zh+'</small></div>'}).join("");
+  $("pdesc").textContent=pg.d;
+}
+PROGS.forEach(function(p,i){
+  var b=document.createElement("button");b.className="chip";b.textContent=p.n;b.setAttribute("aria-pressed",i===0);
+  b.addEventListener("click",function(){
+    if(pbusy)return;pg=p;
+    Array.prototype.forEach.call($("progs").children,function(c){c.setAttribute("aria-pressed",c===b)});
+    showProg();
+  });
+  $("progs").appendChild(b);
+});
+$("pplay").addEventListener("click",function(){
+  if(pbusy)return;pbusy=true;var gap=1.3,V=voiceList(pg.c.map(function(o){return pinfo(o)}));
+  pg.c.forEach(function(o,i){
+    var sel=V[i];
+    sel.forEach(function(s){tone(s,i*gap,gap)});
+    ptimers.push(setTimeout(function(){
+      Array.prototype.forEach.call($("pchords").children,function(c,j){c.classList.toggle("cur",j===i)});
+      renderKeys(sel,V,i);
+    },i*gap*1000));
+  });
+  setTimeout(function(){
+    Array.prototype.forEach.call($("pchords").children,function(c){c.classList.remove("cur")});
+    renderKeys();pbusy=false;
+  },pg.c.length*gap*1000);
+});
+/* diatonic + my progression */
+var DIA=[[0,0,"I"],[2,1,"ii"],[4,1,"iii"],[5,0,"IV"],[7,0,"V"],[9,1,"vi"],[11,2,"vii°"]];
+var mine=[];
+function dinfo(d){var r=(root+DIA[d][0])%12,t=TYPES[DIA[d][1]];return {r:r,t:t,name:NAMES[r]+t.sfx,roman:DIA[d][2]}}
+function showDia(){
+  var host=$("dia");host.innerHTML="";
+  DIA.forEach(function(x,d){
+    var p=dinfo(d),b=document.createElement("button");
+    b.className="note";b.innerHTML=p.name+"<small>"+p.roman+"</small>";
+    b.addEventListener("click",function(){
+      if(pbusy)return;
+      var sel=chordSemis(p.r,p.t);play(sel,false);renderKeys(sel);
+      if(mine.length<8){mine.push(d);showMine()}
+    });
+    host.appendChild(b);
+  });
+}
+function showMine(){
+  $("mine").innerHTML=mine.length?mine.map(function(d){var p=dinfo(d);return '<div class="note">'+p.name+'<small>'+p.roman+'</small></div>'}).join(""):'<span class="hint">點上面的和弦，把它加進來。</span>';
+}
+$("mundo").addEventListener("click",function(){if(!pbusy){mine.pop();showMine()}});
+$("mclear").addEventListener("click",function(){if(!pbusy){mine=[];showMine()}});
+$("mplay").addEventListener("click",function(){
+  if(pbusy||!mine.length)return;pbusy=true;var gap=1.3,V=voiceList(mine.map(function(d){return dinfo(d)}));
+  mine.forEach(function(d,i){
+    var sel=V[i];
+    sel.forEach(function(s){tone(s,i*gap,gap)});
+    setTimeout(function(){
+      Array.prototype.forEach.call($("mine").children,function(c,j){c.classList.toggle("cur",j===i)});
+      renderKeys(sel,V,i);
+    },i*gap*1000);
+  });
+  setTimeout(function(){
+    Array.prototype.forEach.call($("mine").children,function(c){c.classList.remove("cur")});
+    renderKeys();pbusy=false;
+  },mine.length*gap*1000);
+});
+/* quiz */
+var QT=TYPES.slice(0,4),ans=null,qr=0,right=0,total=0,done=false;
+QT.forEach(function(t){
+  var b=document.createElement("button");b.className="opt";b.textContent=t.zh;
+  b.addEventListener("click",function(){
+    if(ans===null){$("fb").textContent="先按「播放」聽聽看。";return}
+    if(done)return;
+    done=true;total++;
+    if(t===ans){right++;b.classList.add("ok");$("fb").textContent="答對了！"+NAMES[qr]+ans.sfx+" 是"+ans.zh+"。"}
+    else{b.classList.add("no");$("fb").textContent="再想想，正確答案是"+ans.zh+"："+ans.feel;
+      Array.prototype.forEach.call($("opts").children,function(c){if(c.textContent===ans.zh)c.classList.add("ok")})}
+    $("score").textContent="答對 "+right+"／"+total;
+  });
+  $("opts").appendChild(b);
+});
+function newQ(){
+  ans=QT[Math.floor(Math.random()*QT.length)];qr=Math.floor(Math.random()*12);done=false;
+  $("fb").textContent="";
+  Array.prototype.forEach.call($("opts").children,function(c){c.className="opt"});
+  play(chordSemis(qr,ans),false);
+}
+$("qplay").addEventListener("click",function(){if(ans===null)newQ();else play(chordSemis(qr,ans),false)});
+$("qnext").addEventListener("click",newQ);
+render();
+</script>
+</body>
+</html>
