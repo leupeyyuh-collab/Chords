@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>珮鈺的音樂教室｜認識音階</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fa;--panel:#fff;--ink:#19213d;--mute:#5d6786;--line:#d6dcea;--scale:#bfece7;--scaleink:#0b4f4a;--root:#f2a93b;--rootink:#3a2300;--accent:#1c9a91;--black:#222a45;--blackscale:#14827a;--out:#8f98b3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10142a;--panel:#192040;--ink:#e8ecfa;--mute:#9ba5c8;--line:#2b3562;--scale:#1f6f6a;--scaleink:#e6fffc;--root:#f2a93b;--rootink:#2b1a00;--accent:#3cc9bd;--black:#05070f;--blackscale:#17a79c;--out:#5d6790}}
+:root[data-theme="dark"]{--bg:#10142a;--panel:#192040;--ink:#e8ecfa;--mute:#9ba5c8;--line:#2b3562;--scale:#1f6f6a;--scaleink:#e6fffc;--root:#f2a93b;--rootink:#2b1a00;--accent:#3cc9bd;--black:#05070f;--blackscale:#17a79c;--out:#5d6790}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:clamp(34px,8vw,56px);line-height:1.1;margin:0 0 10px;font-weight:900;letter-spacing:.02em}
+.brand{font-size:18px;font-weight:700;color:var(--accent);margin:0 0 6px;letter-spacing:.12em}
+.lead{color:var(--mute);margin:0 0 24px;max-width:36em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#04201e;font-weight:700}
+.roots button{min-width:52px;padding:6px 8px}
+.play{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.kbwrap{overflow-x:auto;padding-bottom:4px}
+.kb{position:relative;height:200px;min-width:640px;user-select:none;-webkit-user-select:none}
+.k{position:absolute;display:flex;align-items:flex-end;justify-content:center;font-weight:700;touch-action:manipulation}
+.w{top:0;height:100%;background:#fdfdfb;border:1px solid #9aa3bd;border-radius:0 0 8px 8px;color:var(--out);padding-bottom:10px;font-size:15px}
+.b{top:0;height:62%;width:4.2%;background:var(--black);border-radius:0 0 6px 6px;color:#9aa3bd;z-index:2;padding-bottom:8px;font-size:12px}
+.w.in{background:var(--scale);color:var(--scaleink)}
+.b.in{background:var(--blackscale);color:#fff}
+.w.root{background:var(--root);color:var(--rootink)}
+.b.root{background:var(--root);color:var(--rootink)}
+.k.on{transform:translateY(3px);filter:brightness(1.12);box-shadow:inset 0 0 0 3px var(--accent)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.step{padding:2px 10px;border-radius:99px;border:1px solid var(--line);font-size:14px}
+.step.h{background:var(--root);border-color:var(--root);color:var(--rootink);font-weight:700}
+.notes{font-size:22px;font-weight:700;letter-spacing:.04em;word-spacing:.3em}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+#desc{margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<p class="brand">珮鈺的音樂教室</p>
+<h1>認識音階</h1>
+<p class="lead">音階是一組由低到高排好的音。選一個起點（主音）和一種音階，看看哪些琴鍵會亮起來，再按下播放聽聽它的色彩。</p>
+
+<section class="card" aria-label="選擇主音">
+<h2>1. 選主音</h2>
+<div class="row roots" id="roots"></div>
+</section>
+
+<section class="card" aria-label="選擇音階">
+<h2>2. 選音階</h2>
+<div class="row" id="scales"></div>
+<p id="desc"></p>
+</section>
+
+<section class="card" aria-label="鍵盤">
+<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+<div class="row"><button class="play" id="up">▶ 上行</button><button id="down">◀ 下行</button></div>
+<div class="row" role="group" aria-label="標示方式"><button id="lbN" aria-pressed="true">音名</button><button id="lbD" aria-pressed="false">級數</button></div>
+</div>
+<div class="kbwrap"><div class="kb" id="kb"></div></div>
+<div class="legend"><span><i class="sw" style="background:var(--root)"></i>主音</span><span><i class="sw" style="background:var(--scale)"></i>音階內的音</span><span><i class="sw" style="background:#fdfdfb"></i>不在音階內</span></div>
+<p class="hint">也可以直接點琴鍵彈彈看。黑鍵以升記號（♯）標示。</p>
+</section>
+
+<section class="card" aria-label="音階內容">
+<h2>這個音階的音</h2>
+<div class="notes" id="notes"></div>
+<h2 style="margin-top:16px">音與音之間的距離</h2>
+<div class="steps" id="steps"></div>
+<p class="hint">「全」是全音（跨兩格琴鍵），「半」是半音（相鄰兩格琴鍵）。大調的排列是 全全半全全全半，把這個規則套在任何主音上，就能得到那個調的大調音階。</p>
+</section>
+</main>
+<script>
+const NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const SCALES=[
+{n:'大調',s:[0,2,4,5,7,9,11],d:'最常聽到的音階，聽起來明亮、穩定。Do Re Mi Fa Sol La Si 就是它。'},
+{n:'自然小調',s:[0,2,3,5,7,8,10],d:'第三、六、七音比大調低半音，色彩偏柔和、憂鬱。'},
+{n:'和聲小調',s:[0,2,3,5,7,8,11],d:'小調的第七音升高半音，第六到第七音之間出現 1½ 的大跨度，帶有異國風味。'},
+{n:'多利安調',s:[0,2,3,5,7,9,10],d:'像小調，但第六音是高的，聽起來較明亮，常見於爵士與民謠。'},
+{n:'米索利地安調',s:[0,2,4,5,7,9,10],d:'像大調，但第七音降半音，帶有搖滾與藍調的味道。'},
+{n:'大調五聲音階',s:[0,2,4,7,9],d:'只有五個音，沒有半音，怎麼彈都不容易難聽，是許多民謠的基礎。'},
+{n:'小調五聲音階',s:[0,3,5,7,10],d:'搖滾吉他獨奏最愛用的五個音。'},
+{n:'藍調音階',s:[0,3,5,6,7,10],d:'在小調五聲音階加入一個「藍調音」，聽起來有點彆扭又很有個性。'},
+{n:'全音音階',s:[0,2,4,6,8,10],d:'全部由全音組成，沒有明確的主音感，聽起來飄浮、夢幻。'}
+];
+let root=0,sc=0,mode='N',ctx=null,timer=[];
+const $=id=>document.getElementById(id);
+
+function audio(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext;ctx=new A()}if(ctx.state==='suspended')ctx.resume();return ctx}
+function tone(m,dur=.7){const c=audio(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+o.type='triangle';o.frequency.value=440*Math.pow(2,(m-69)/12);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05)}
+
+const keyEls={};
+function build(){
+const kb=$('kb');let w=0;
+const white=[0,2,4,5,7,9,11],W=100/14;
+for(let i=0;i<24;i++){
+const pc=i%12,m=60+i,isW=white.includes(pc),e=document.createElement('div');
+e.className='k '+(isW?'w':'b');e.dataset.m=m;
+if(isW){e.style.left=(w*W)+'%';e.style.width=W+'%';w++}
+else{e.style.left=(w*W-2.1)+'%'}
+e.addEventListener('pointerdown',ev=>{ev.preventDefault();flash(m);tone(m)});
+kb.appendChild(e);keyEls[m]=e}
+}
+function flash(m,ms=350){const e=keyEls[m];if(!e)return;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),ms)}
+
+function degreeOf(pc){const s=SCALES[sc].s,r=(pc-root+12)%12;return s.indexOf(r)}
+function render(){
+const S=SCALES[sc].s;
+document.querySelectorAll('#roots button').forEach((b,i)=>b.setAttribute('aria-pressed',i===root));
+document.querySelectorAll('#scales button').forEach((b,i)=>b.setAttribute('aria-pressed',i===sc));
+$('lbN').setAttribute('aria-pressed',mode==='N');$('lbD').setAttribute('aria-pressed',mode==='D');
+$('desc').textContent=SCALES[sc].d;
+for(const m in keyEls){const e=keyEls[m],pc=m%12,d=degreeOf(pc);
+e.classList.remove('in','root');e.textContent='';
+if(d>=0){e.classList.add('in');if(d===0)e.classList.add('root');e.textContent=mode==='N'?NAMES[pc]:(d+1)}}
+$('notes').textContent=S.map(x=>NAMES[(root+x)%12]).join(' ')+' '+NAMES[root];
+const st=$('steps');st.innerHTML='';
+for(let i=0;i<S.length;i++){const a=S[i],b=i+1<S.length?S[i+1]:12,df=b-a;
+const s=document.createElement('span');s.className='step'+(df===1?' h':'');
+s.textContent=df===1?'半':df===2?'全':df===3?'1½':df+'半';st.appendChild(s)}
+}
+function seq(down){
+timer.forEach(clearTimeout);timer=[];
+const S=SCALES[sc].s,base=60+root;
+let list=S.map(x=>base+x);list.push(base+12);
+if(down)list.reverse();
+list.forEach((m,i)=>timer.push(setTimeout(()=>{tone(m,.6);flash(m,380)},i*420)))
+}
+function init(){
+build();
+NAMES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{root=i;render();tone(60+i,.5)};$('roots').appendChild(b)});
+SCALES.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.n;b.onclick=()=>{sc=i;render()};$('scales').appendChild(b)});
+$('up').onclick=()=>seq(false);$('down').onclick=()=>seq(true);
+$('lbN').onclick=()=>{mode='N';render()};$('lbD').onclick=()=>{mode='D';render()};
+render()}
+init();
+</script>
+</body>
+</html>
